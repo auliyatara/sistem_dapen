@@ -1,4 +1,4 @@
-<head><base href=""/>
+<head><base href="{{ url('/') }}/"/>
     <title>SIDIG UMM</title>
     <meta charset="utf-8" />
     <meta name="csrf-token" content="{{ csrf_token() }}">

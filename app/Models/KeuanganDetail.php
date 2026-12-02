@@ -28,7 +28,7 @@ class KeuanganDetail extends Model
 
     public function keuangan()
     {
-        return $this->belongsTo(Keuangan::class);
+        return $this->belongsTo(Keuangan::class, 'keuangan_detail_keuangan_id', 'keuangan_id');
     }
 
     public function keuangan_bulan()

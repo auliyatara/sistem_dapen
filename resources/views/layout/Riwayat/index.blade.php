@@ -8,7 +8,7 @@
         <div id="kt_app_content_container" class="app-container container-fluid">
             <div class="card shadow-sm table_data" style="display:block">
                 <div class="card-header">
-                    <h3 class="card-title">Riwayat System Log</h3>
+                    <h3 class="card-title">Riwayat Log</h3>
                     @if($canResetHistory)
                         <div class="card-toolbar">
                             <a href="javascript:onDelete()" class="btn btn-sm btn-danger">

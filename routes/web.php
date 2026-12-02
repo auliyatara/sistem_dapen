@@ -43,6 +43,7 @@ Route::get('/', function () {
 
 Auth::routes();
 Route::middleware(['check-auth'])->group(function () {
+    Route::get('administrasi', [\App\Http\Controllers\App\AdministrasiController::class, 'index'])->name('administrasi.index');
     Route::resource('dashboard', DashboardController::class)->only(['index']);
     Route::resource('kpi', KPIController::class)->only(['index']);
     Route::get('kpi/export', [KPIController::class, 'export'])->name('kpi.export');
@@ -68,7 +69,11 @@ Route::middleware(['check-auth'])->group(function () {
     Route::resource('kepesertaan_link', KepesertaanLinkController::class)->only(['index']);
     Route::resource('roleaccess', RoleAccessController::class)->only(['index']);
     Route::resource('investasi', InvestasiController::class)->only(['index']);
+    Route::get('investasi/spreadsheet', [InvestasiController::class, 'spreadsheet'])->name('investasi.spreadsheet');
+    Route::post('investasi/spreadsheet', [InvestasiController::class, 'spreadsheet'])->name('investasi.spreadsheet.sync');
     Route::resource('keuangan', KeuanganController::class)->only(['index']);
+    Route::post('keuangan/import/preview', [\App\Http\Controllers\App\KeuanganImportController::class, 'preview'])->name('keuangan.import.preview');
+    Route::post('keuangan/import/commit', [\App\Http\Controllers\App\KeuanganImportController::class, 'commit'])->name('keuangan.import.commit');
     Route::resource('iuran', IuranController::class)->only(['index']);
     Route::resource('total', TotalController::class)->only(['index']);
     Route::get('total/export', [TotalController::class, 'export'])->name('total.export');

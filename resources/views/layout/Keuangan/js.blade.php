@@ -53,28 +53,10 @@
                             `
 
                             html_action = authEdit?html_action:'';
-                            $('#table_body').append(`<tr><td class="p-1" style="width:200px;border-right:none"><b>${value.keuangan_nama}</b></td><td class="text-center" style="width:100px;border-left:none">${html_action}</td><td colspan="12"></td></tr>`)
+                            $('#table_body').append(`<tr class="finance-group"><td style="width:270px;border-right:none"><b>${value.keuangan_nama}</b></td><td class="text-center" style="width:100px;border-left:none">${html_action}</td><td colspan="12"></td></tr>`)
 
                             $.each(value.keuangan_detail, function( keyDetail, valueDetail ){
-                                var bulan = ``;
-                            if (value.keuangan_detail[keyDetail].keuangan_bulan.length) {
-                                $.each(value.keuangan_detail[keyDetail].keuangan_bulan, function(keyBulan, valueBulan) {
-                                    // Cek satuan dan gunakan format yang sesuai
-                                    var jumlah = valueBulan['keuangan_bulan_jumlah'] !== null ? valueBulan['keuangan_bulan_jumlah'] : 0;
-                                    var satuan = valueBulan['keuangan_bulan_satuan'];
-                                    if (satuan === 'Rp' ) {
-                                        bulan += ` <td class="text-center">${formatToRupiah(jumlah)}</td>`;
-                                    } else if (satuan === '%') {
-                                        bulan += ` <td class="text-center">${jumlah}%</td>`;
-                                    } else {
-                                        bulan += ` <td class="text-center">${jumlah}</td>`; // Default case
-                                    }
-                                });
-                            } else {
-                                for (var i = 1; i <= 12; i++) {
-                                    bulan += ` <td class="text-center">Rp0</td>`;
-                                }
-                            }
+                                const bulan = renderFinanceMonthCells(valueDetail.keuangan_bulan || []);
 
                                 let buttonSet = `<a href="javascript:onAddModal('${valueDetail.keuangan_detail_id}')" class="btn btn-icon btn-bg-light btn-active-color-success btn-sm me-1">
                                         <span class="svg-icon svg-icon-primary svg-icon-2x"><!--begin::Svg Icon | path:/var/www/preview.keenthemes.com/metronic/releases/2021-05-14-112058/theme/html/demo8/dist/../src/media/svg/icons/Navigation/Right-2.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="10px" height="10px" viewBox="0 0 24 24" version="1.1">
@@ -111,6 +93,19 @@
         return formattedAmount.replace(/,00$/, '');
     }
 
+    function renderFinanceMonthCells(data) {
+        return Array.from({length:12}, (_,index) => {
+            const row=data.find(item => Number(item.keuangan_bulan_bulan)===index+1);
+            let text='—';
+            if(row && row.keuangan_bulan_jumlah !== null) {
+                const value=row.keuangan_bulan_jumlah;
+                text=row.keuangan_bulan_satuan==='Rp' ? formatToRupiah(value)
+                    : new Intl.NumberFormat('id-ID',{maximumFractionDigits:4}).format(value)+(row.keuangan_bulan_satuan==='%' ? '%' : '');
+            }
+            return `<td class="text-center">${text}</td>`;
+        }).join('');
+    }
+
     onAddModal = (id) =>{
         $('#modalform').modal('show')
         $('#keuangan_detail_id').val(id)
@@ -134,10 +129,10 @@
                     // alert()
                     if(data.length){
                         $('input[name="keuangan_bulan_list[]"]').each(function(index) {
-                            $(this).val(data[index]['keuangan_bulan_jumlah']);
+                            $(this).val(data.find(row => Number(row.keuangan_bulan_bulan)===index+1)?.keuangan_bulan_jumlah ?? '');
                         });
                         $('.keuangan_satuan_list').each(function(index) {
-                            $(this).val(data[index]['keuangan_bulan_satuan']);
+                            $(this).val(data.find(row => Number(row.keuangan_bulan_bulan)===index+1)?.keuangan_bulan_satuan ?? '');
                         });
                     }
                 } 

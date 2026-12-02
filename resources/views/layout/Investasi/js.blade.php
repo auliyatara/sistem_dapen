@@ -1,5 +1,6 @@
 <script>
-    const authEdit = "<?php echo $edit;?>"
+    const authEdit = @json((bool) $edit);
+    let investasiTableRequest;
     var urlpath ={
         select: "{{ route('investasi_api.index') }}",
         update: "{{ route('investasi_api.update', ['investasi_api' => ':id']) }}",
@@ -11,18 +12,31 @@
     }
 
     $(function(){
-        $('#investasi_tahun_table').val(new Date().getFullYear())
         onInitTable();
     })
 
-    onInitTable = () =>{
-        $.ajax({
+    onInitTable = async () =>{
+        const year = Number($('#investasi_tahun_table').val());
+        if (!Number.isInteger(year) || year < 1900 || year > 2099) return;
+        if (investasiTableRequest) investasiTableRequest.abort();
+        const annual = year >= 2026;
+        document.getElementById('investasi-legacy-panel').hidden = annual;
+        document.getElementById('investasi-annual-panel').hidden = !annual;
+        if (annual) window.renderInvestmentAnnual([], year, 'Memuat data investasi...');
+        if (annual && await window.loadSavedInvestmentAnnual(year)) return;
+        if (year !== Number($('#investasi_tahun_table').val())) return;
+        investasiTableRequest = $.ajax({
             url: urlpath.select,
             type: 'GET',
             data: {
                 year: $('#investasi_tahun_table').val()
             },
             success: function(response){
+                if (year !== Number($('#investasi_tahun_table').val())) return;
+                if (annual) {
+                    window.renderInvestmentAnnual(response.status && Array.isArray(response.data) ? response.data : [], year, response.status ? '' : 'Data gagal dimuat. Pilih tahun kembali untuk mencoba ulang.');
+                    return;
+                }
                 if(response.status == true){
                     var array = []
                     $('#table_body').html('')
@@ -144,6 +158,9 @@
                         `);               
                     }
                 } 
+            },
+            error: function(xhr, status) {
+                if (status !== 'abort' && annual) window.renderInvestmentAnnual([], year, 'Data gagal dimuat. Pilih tahun kembali untuk mencoba ulang.');
             }
         })
     }
