@@ -6,15 +6,26 @@
     <div id="kt_app_content" class="app-content flex-column-fluid">
         <!--begin::Content container-->
         <div id="kt_app_content_container" class="app-container container-fluid">
-            <div class="card mb-6 mb-xl-8">
+            <div class="card shadow-sm mb-6 mb-xl-8" id="keuangan-panel">
+                <style>
+                    #keuangan-panel #table_keuangan{min-width:1500px;border-collapse:separate!important;border-spacing:0}
+                    #keuangan-panel #table_keuangan th{background:#102a43;color:#fff;font-weight:700;padding:14px;white-space:nowrap;vertical-align:middle;border:0}
+                    #keuangan-panel #table_keuangan td{padding:14px;vertical-align:middle;border:0;border-bottom:1px solid #e5ebf1;white-space:nowrap}
+                    #keuangan-panel #table_keuangan td:first-child{white-space:normal;min-width:270px}
+                    #keuangan-panel #table_keuangan .finance-group td{background:#e8f0fc;color:#102a43;font-weight:700;border-bottom:1px solid #cfdded}
+                    #keuangan-panel .finance-table{border:1px solid #dbe3eb;border-radius:8px;overflow-x:auto}
+                    #keuangan-panel .finance-description{color:#102a43}
+                </style>
                 <div class="table_data" style="display:block">
-                    <div class="card-header border-0 pt-5">
+                    <div class="card-header align-items-center flex-wrap gap-3">
                         <h3 class="card-title align-items-start flex-column">
-                            <span class="card-label fw-bold fs-3 mb-1">Akuntasi Dan Keuangan</span>
+                            <span class="card-label fw-bold fs-3 mb-1">Akuntansi dan Keuangan</span>
                         </h3>
+                        <div class="card-toolbar gap-3"><label for="keuangan_tahun_table" class="fw-bold mb-0">Tahun</label><input type="number" class="form-control form-control-solid" id="keuangan_tahun_table" min="1900" max="2099" step="1" style="width:110px" onchange="onInitTable()" /></div>
                         @if($edit)
-                            <div class="card-toolbar">
-                                <a href="javascript:onAdd()" class="btn btn-sm btn-light-primary">
+                            <div class="card-toolbar gap-2">
+                                <button type="button" class="btn btn-sm btn-primary" id="finance-import-open">Import XLSX</button>
+                                <a href="javascript:onAdd()" class="btn btn-sm btn-primary">
                                     <span class="svg-icon svg-icon-2">
                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
                                             xmlns="http://www.w3.org/2000/svg">
@@ -28,23 +39,15 @@
                         @endif
                        
                     </div>
-                    <div class="card-body pt-3 py-3">
-                        <div class="table-responsive" style="width:100%;overflow-x: auto;">
-                            <h3 class="text-center">PROGRAM PENSIUN MANFAAT PASTI <br>
-                                RINGKASAN EKSEKUTIF
-                                </h3>
+                    <div class="card-body">
+                        <div class="mb-5 mt-3 text-center"><h2 class="finance-description fw-bold mb-2" style="font-size:28px">Ringkasan Eksekutif</h2><p class="finance-description fw-semibold mb-0" style="font-size:22px">Program Pensiun Manfaat Pasti</p></div>
+                        <div class="table-responsive finance-table">
                             <table id="table_keuangan" class="table table-striped" style="width:100%;border-collapse: collapse;">
                                 <thead>
                                     <tr>
                                         <th class="text-center" style="vertical-align: middle;min-width:400px;" rowspan="2"
                                             colspan="2">Deskripsi</th>
-                                        <th class="text-center p-2" colspan="12">
-                                            <div class="form-floating" style="width: 20%; margin:0 auto"> 
-                                                <input type="number" class="form-control form-control-solid"
-                                                    id="keuangan_tahun_table" placeholder="" value="" oninput="onInitTable()"/>
-                                                <label for="floatingInput"><span>Tahun</span></label>
-                                            </div>
-                                        </th>
+                                        <th class="text-center p-2" colspan="12">Nilai bulanan</th>
                                     </tr>
                                     <tr>
                                         <th class="text-center">Jan</th>
@@ -64,16 +67,6 @@
                                 <tbody id="table_body"></tbody>
                             </table>
 
-                            <style>
-
-                                th,
-                                td {
-                                    border: 1px solid #ddd;
-                                    padding: 10px;
-                                    text-align: left;
-                                }
-
-                            </style>
                         </div>
                     </div>
                 </div>
@@ -84,6 +77,9 @@
         <!--end::Content container-->
     </div>
     <!--end::Content-->
+    @if($edit)
+        @include('layout.Keuangan.import')
+    @endif
     <div class="modal fade bd-example-modal-lg" id="modalform" tabindex="-1" role="dialog"
         aria-labelledby="myLargeModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg">
@@ -375,5 +371,8 @@
 @endsection
 
 @push('javascript')
-@include('layout.Keuangan.js')
+    @include('layout.Keuangan.js')
+    @if($edit)
+        @include('layout.Keuangan.import-js')
+    @endif
 @endpush

@@ -58,7 +58,7 @@
 				if (response) {
 					$.ajax({
 						type: 'POST',
-						url: 'logout',
+						url: "{{ route('logout') }}",
 						dataType: 'json', 
 						headers: {
 							'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -152,9 +152,7 @@
         }
 
         function getRoute(){
-            let route = window.location.pathname
-            let split = route.split('/')
-            return '/'+split[1]+'/'
+            return @json(rtrim(request()->getBaseUrl(), '/') . '/');
         }
 
         setUrlProfile()

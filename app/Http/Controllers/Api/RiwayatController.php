@@ -12,16 +12,16 @@ class RiwayatController extends Controller
 {
     public function index(){
         $query = DB::table('activity_log')
-            ->join('users', 'users.user_id', '=', 'activity_log.causer_id')
-            ->join('roles', 'roles.role_id', '=', 'users.user_role_id')
+            ->leftJoin('users', 'users.user_id', '=', 'activity_log.causer_id')
+            ->leftJoin('roles', 'roles.role_id', '=', 'users.user_role_id')
             ->select(
-                'users.user_nama',
-                'roles.role_name',
+                DB::raw("COALESCE(users.user_nama, 'Pengguna tidak tersedia') AS user_nama"),
+                DB::raw("COALESCE(roles.role_name, '—') AS role_name"),
                 'activity_log.description',
                 'activity_log.created_at',
                 'activity_log.properties'
             )
-            ->orderByDesc('activity_log.created_at');
+            ->orderByDesc('activity_log.created_at')->orderByDesc('activity_log.id');
 
         if (!$this->isSuperAdmin()) {
             $query->where('activity_log.causer_id', Auth::id());
